@@ -93,11 +93,24 @@
             cursor: pointer;
             transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
         }
-        .kitty-envelope:hover {
+        .kitty-envelope.unlocked:hover {
             transform: translateY(-5px) scale(1.01);
             box-shadow: 
                 0 26px 55px rgba(230, 0, 57, 0.25),
                 0 0 0 3px #FF3B6B;
+        }
+        .kitty-envelope.locked {
+            cursor: not-allowed;
+        }
+        @keyframes lockShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px) rotate(-1.5deg); }
+            40% { transform: translateX(7px) rotate(1.5deg); }
+            60% { transform: translateX(-5px) rotate(-1deg); }
+            80% { transform: translateX(5px) rotate(1deg); }
+        }
+        .envelope-shake {
+            animation: lockShake 0.45s ease-in-out;
         }
         .envelope-flap {
             position: absolute;
@@ -408,7 +421,7 @@
     </button>
 
     <div id="envelope-screen" class="">
-        <div class="text-center mb-5 px-4">
+        <div class="text-center mb-4 px-4">
             <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/95 border-2 border-pink-200 text-[#E62E5C] text-xs font-bold tracking-wider shadow-sm mb-3">
                 <span>✈️ AIR MAIL</span>
                 <span>·</span>
@@ -423,7 +436,7 @@
             </p>
         </div>
 
-        <div id="envelope-card" class="kitty-envelope" role="button" tabindex="0" aria-label="拆开信件">
+        <div id="envelope-card" class="kitty-envelope locked" role="button" tabindex="0" aria-label="拆开信件">
             <div class="envelope-flap"></div>
 
             <svg class="absolute top-3 left-3 w-11 h-11 z-10 opacity-90" viewBox="0 0 64 64" fill="none">
@@ -455,14 +468,42 @@
                 </svg>
             </div>
 
-            <div class="text-center z-10 mt-auto bg-white/90 backdrop-blur-sm px-5 py-2 rounded-2xl border border-pink-200">
+            <div class="text-center z-10 mt-auto bg-white/95 backdrop-blur-sm px-5 py-2.5 rounded-2xl border border-pink-200 w-full">
                 <p class="font-cute text-xl sm:text-2xl text-[#E62E5C]" id="envelope-recipient">
                     To: 한국에서 제일 사랑스러운 내 공주님께 🎀
                 </p>
-                <p class="text-[11px] text-rose-400 font-medium mt-0.5">
-                    From: 널 너무 보고 싶은 남친 · 터치해서 열기 ✨
+                <p id="envelope-hint" class="text-[11px] text-rose-500 font-bold mt-0.5">
+                    🔒 한국 시간 12월 25일 00:00에 봉인이 풀려요 ✨
                 </p>
             </div>
+        </div>
+
+        <div id="unlock-countdown-box" class="mt-4 w-full max-w-[390px] bg-white/95 backdrop-blur-md rounded-3xl p-4 border-2 border-pink-200 shadow-md text-center">
+            <p class="text-xs font-bold text-[#E62E5C] mb-2.5 flex items-center justify-center gap-1.5">
+                <span>🔒</span>
+                <span>오픈까지 남은 시간 · 🇰🇷 한국 시간 12월 25일 00:00</span>
+            </p>
+            <div class="grid grid-cols-4 gap-2">
+                <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
+                    <span id="lock-days" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">--</span>
+                    <span class="text-[10px] text-rose-400 font-bold">일 DAYS</span>
+                </div>
+                <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
+                    <span id="lock-hours" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">--</span>
+                    <span class="text-[10px] text-rose-400 font-bold">시 HRS</span>
+                </div>
+                <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
+                    <span id="lock-mins" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">--</span>
+                    <span class="text-[10px] text-rose-400 font-bold">분 MINS</span>
+                </div>
+                <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
+                    <span id="lock-secs" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">--</span>
+                    <span class="text-[10px] text-rose-400 font-bold">초 SECS</span>
+                </div>
+            </div>
+            <p class="text-[11px] text-[#8E6E77] mt-2.5">
+                현재 한국 시간(KST): <span id="lock-kr-now" class="font-num font-bold text-[#E62E5C]">--:--:--</span>
+            </p>
         </div>
     </div>
 
@@ -490,19 +531,19 @@
                 </p>
                 <div class="grid grid-cols-4 gap-2 text-center">
                     <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
-                        <span id="timer-days" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">346</span>
+                        <span id="timer-days" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">365</span>
                         <span class="text-[11px] text-rose-400 font-medium">일 Days</span>
                     </div>
                     <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
-                        <span id="timer-hours" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">04</span>
+                        <span id="timer-hours" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">00</span>
                         <span class="text-[11px] text-rose-400 font-medium">시 Hours</span>
                     </div>
                     <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
-                        <span id="timer-mins" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">14</span>
+                        <span id="timer-mins" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">00</span>
                         <span class="text-[11px] text-rose-400 font-medium">분 Mins</span>
                     </div>
                     <div class="bg-pink-50 rounded-2xl py-2 px-1 border border-pink-200/80">
-                        <span id="timer-secs" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">33</span>
+                        <span id="timer-secs" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] block">00</span>
                         <span class="text-[11px] text-rose-400 font-medium">초 Secs</span>
                     </div>
                 </div>
@@ -520,7 +561,7 @@
                             <span>🇲🇾</span>
                             <span class="editable-field" data-edit-id="field-1">말레이시아 · 나</span>
                         </div>
-                        <div id="clock-my" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] tracking-tight">04:14:33</div>
+                        <div id="clock-my" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] tracking-tight">23:00:00</div>
                         <p class="text-[10px] text-rose-400 mt-0.5">MYT (UTC+8) · 네 생각 중</p>
                     </div>
 
@@ -529,7 +570,7 @@
                             <span>🇰🇷</span>
                             <span class="editable-field" data-edit-id="field-2">한국 · 너</span>
                         </div>
-                        <div id="clock-kr" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] tracking-tight">05:14:33</div>
+                        <div id="clock-kr" class="font-num text-xl sm:text-2xl font-bold text-[#E62E5C] tracking-tight">00:00:00</div>
                         <p class="text-[10px] text-rose-400 mt-0.5">KST (UTC+9) · 1시간 빠름</p>
                     </div>
                 </div>
@@ -753,9 +794,18 @@
 
     <script>
         const CONFIG = {
-            startDate: '2025-12-25T00:00:00+08:00',
+            startDate: '2025-12-25T00:00:00+09:00',
+            unlockDate: '2026-12-25T00:00:00+09:00',
             storagePrefix: 'hk_my_kr_1st_xmas_2026_'
         };
+
+        const UNLOCK_TIMESTAMP = new Date(CONFIG.unlockDate).getTime();
+        const IS_PREVIEW_MODE = new URLSearchParams(window.location.search).get('preview') === '1';
+
+        function isEnvelopeUnlocked() {
+            if (IS_PREVIEW_MODE) return true;
+            return Date.now() >= UNLOCK_TIMESTAMP;
+        }
 
         let audioCtx = null;
         let isMusicPlaying = true;
@@ -858,6 +908,14 @@
         let isEnvelopeOpening = false;
 
         function openEnvelope(e) {
+            if (!isEnvelopeUnlocked()) {
+                envelopeCard.classList.remove('envelope-shake');
+                void envelopeCard.offsetWidth;
+                envelopeCard.classList.add('envelope-shake');
+                showToast('🔒 아직 비밀이에요! 한국 시간 12월 25일 00:00에 열려요 🎀');
+                return;
+            }
+
             if (isEnvelopeOpening) return;
             isEnvelopeOpening = true;
             initAudioContext();
@@ -895,7 +953,7 @@
         function getConfiguredStartDate() {
             const savedDateStr = localStorage.getItem(CONFIG.storagePrefix + 'start_date');
             if (savedDateStr && /^\d{4}-\d{2}-\d{2}$/.test(savedDateStr.trim())) {
-                return new Date(savedDateStr.trim() + 'T00:00:00+08:00');
+                return new Date(savedDateStr.trim() + 'T00:00:00+09:00');
             }
             return new Date(CONFIG.startDate);
         }
@@ -919,8 +977,64 @@
             }
         }
 
+        function updateUnlockCountdown(now) {
+            const unlocked = isEnvelopeUnlocked();
+            const hintEl = document.getElementById('envelope-hint');
+            const boxEl = document.getElementById('unlock-countdown-box');
+            const krNowStr = formatInTimeZone(now, 'Asia/Seoul');
+            const lockKrNowEl = document.getElementById('lock-kr-now');
+            if (lockKrNowEl) lockKrNowEl.textContent = krNowStr;
+
+            if (unlocked) {
+                envelopeCard.classList.remove('locked');
+                envelopeCard.classList.add('unlocked');
+                if (hintEl) {
+                    hintEl.textContent = IS_PREVIEW_MODE
+                        ? '✨ 미리보기 모드 · 터치해서 열기'
+                        : '🎄 드디어 12월 25일! 터치해서 편지 열기 ✨';
+                    hintEl.classList.remove('text-rose-500');
+                    hintEl.classList.add('text-[#E62E5C]');
+                }
+                if (boxEl) {
+                    boxEl.innerHTML = `
+                        <p class="font-cute text-lg text-[#E62E5C]">
+                            🎀 메리 크리스마스 &amp; 1주년 축하해! 🎄
+                        </p>
+                        <p class="text-xs text-rose-400 mt-1">
+                            위의 리본 봉투를 터치하면 편지가 열려요 ❤️
+                        </p>
+                    `;
+                }
+                return;
+            }
+
+            envelopeCard.classList.add('locked');
+            envelopeCard.classList.remove('unlocked');
+
+            let remain = Math.max(0, UNLOCK_TIMESTAMP - now.getTime());
+            const days = Math.floor(remain / (1000 * 60 * 60 * 24));
+            remain %= (1000 * 60 * 60 * 24);
+            const hours = Math.floor(remain / (1000 * 60 * 60));
+            remain %= (1000 * 60 * 60);
+            const mins = Math.floor(remain / (1000 * 60));
+            remain %= (1000 * 60);
+            const secs = Math.floor(remain / 1000);
+
+            const pad = (n) => String(n).padStart(2, '0');
+            const dEl = document.getElementById('lock-days');
+            const hEl = document.getElementById('lock-hours');
+            const mEl = document.getElementById('lock-mins');
+            const sEl = document.getElementById('lock-secs');
+            if (dEl) dEl.textContent = days;
+            if (hEl) hEl.textContent = pad(hours);
+            if (mEl) mEl.textContent = pad(mins);
+            if (sEl) sEl.textContent = pad(secs);
+        }
+
         function updateTimersAndClocks() {
             const now = new Date();
+            updateUnlockCountdown(now);
+
             const start = getConfiguredStartDate();
             let diff = Math.max(0, now.getTime() - start.getTime());
 

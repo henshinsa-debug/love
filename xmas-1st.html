@@ -24,7 +24,7 @@
             margin: 0;
             padding: 0;
             background-color: var(--pink-bg-light);
-            background-image: 
+            background-image:
                 radial-gradient(rgba(255, 59, 107, 0.12) 2px, transparent 2px),
                 radial-gradient(rgba(255, 255, 255, 0.85) 2px, transparent 2px),
                 linear-gradient(180deg, #FFE6EE 0%, #FFD6E2 50%, #FFEBF0 100%);
@@ -73,13 +73,13 @@
             max-width: 390px;
             aspect-ratio: 4 / 3;
             background-color: #FFFDFD;
-            background-image: 
+            background-image:
                 linear-gradient(90deg, rgba(255, 182, 193, 0.22) 50%, transparent 50%),
                 linear-gradient(rgba(255, 182, 193, 0.22) 50%, transparent 50%);
             background-size: 22px 22px;
             border-radius: 24px;
             border: 4px solid #FFFFFF;
-            box-shadow: 
+            box-shadow:
                 0 20px 45px rgba(230, 0, 57, 0.18),
                 0 0 0 3px #FFB6C1,
                 inset 0 0 20px rgba(255, 209, 220, 0.5);
@@ -95,7 +95,7 @@
         }
         .kitty-envelope.unlocked:hover {
             transform: translateY(-5px) scale(1.01);
-            box-shadow: 
+            box-shadow:
                 0 26px 55px rgba(230, 0, 57, 0.25),
                 0 0 0 3px #FF3B6B;
         }
@@ -139,7 +139,6 @@
             justify-content: center;
             filter: drop-shadow(0 6px 12px rgba(230, 0, 57, 0.32));
             animation: sealBounce 2.6s ease-in-out infinite;
-            transition: transform 0.3s ease;
         }
         @keyframes sealBounce {
             0%, 100% { transform: translateY(0) scale(1); }
@@ -164,11 +163,11 @@
         }
         .kitty-letter-paper {
             background-color: #FFFDFD;
-            background-image: 
-                linear-gradient(to bottom, transparent 95%, rgba(255, 182, 193, 0.38) 96%);
-            background-size: 100% 2.2rem;
+            background-image:
+                linear-gradient(to bottom, transparent 95%, rgba(255, 182, 193, 0.36) 96%);
+            background-size: 100% 2.3rem;
             border: 3px solid #FFFFFF;
-            box-shadow: 
+            box-shadow:
                 0 15px 38px rgba(230, 0, 57, 0.12),
                 0 0 0 2.5px #FFB6C1;
             position: relative;
@@ -187,6 +186,24 @@
             transform: translateY(-6px) rotate(0deg) !important;
             box-shadow: 0 18px 34px rgba(230, 0, 57, 0.18);
             z-index: 20;
+        }
+        .photo-fallback {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE0EA 100%);
+            color: #C95B7A;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 12px;
+            text-align: center;
+        }
+        .photo-frame.is-broken .photo-fallback {
+            display: flex;
         }
         .washi-tape {
             position: absolute;
@@ -306,106 +323,9 @@
             animation: dashFlow 1.4s linear infinite;
         }
     </style>
-    <script>(function(){
-    function slug(s){
-      try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
-      catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
-    }
-    function findHashTarget(hash){
-      if(!hash||hash==='#')return null;
-      var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
-      var dec=raw;
-      try{dec=decodeURIComponent(raw);}catch(e){}
-      var el=document.getElementById(raw)||document.getElementById(dec);
-      if(el)return el;
-      try{
-        if(typeof CSS!=='undefined'&&CSS.escape){
-          el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
-             document.querySelector('[name="'+CSS.escape(dec)+'"]');
-        }else{
-          var named=document.getElementsByName(raw);
-          if(named&&named.length>0)return named[0];
-        }
-      }catch(e){}
-      if(el)return el;
-      var targetSlug=slug(dec);
-      if(targetSlug){
-        var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
-        for(var i=0;i<headings.length;i++){
-          if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
-        }
-      }
-      return null;
-    }
-    function getInPageHash(a,href){
-      if(href.charAt(0)==='#')return href;
-      try{
-        var u=new URL(href,window.location.href);
-        if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
-          return u.hash;
-        }
-      }catch(e){}
-      return null;
-    }
-    function findAnchor(target){
-      var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
-      return el&&typeof el.closest==='function'?el.closest('a'):null;
-    }
-    function configureAnchor(a){
-      var href=a.getAttribute('href');
-      if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-      if(getInPageHash(a,href)!==null)return;
-      var t=a.getAttribute('target');
-      if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
-      if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
-    }
-    function configureAllAnchors(){
-      var anchors=document.querySelectorAll('a[href]');
-      for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
-    }
-    function postOpenLink(rawUrl){
-      if(typeof rawUrl!=='string'||!rawUrl)return false;
-      try{
-        var u=new URL(rawUrl,document.baseURI);
-        if(u.protocol!=='http:'&&u.protocol!=='https:')return false;
-        window.parent.postMessage({'type':'robinCanvasOpenLink','url':u.href},'*');
-        return true;
-      }catch(e){return false;}
-    }
-    var nativeOpen=window.open;
-    window.open=function(url){
-      if(url!==undefined&&url!==null&&postOpenLink(String(url)))return null;
-      return nativeOpen.apply(window,arguments);
-    };
-    if(document.readyState==='loading'){
-      document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
-    }else{
-      configureAllAnchors();
-    }
-    document.addEventListener('click',function(event){
-      var a=findAnchor(event.target);
-      if(a)configureAnchor(a);
-    },{capture:true});
-    document.addEventListener('click',function(event){
-      if(event.defaultPrevented)return;
-      var a=findAnchor(event.target);
-      if(!a)return;
-      var href=a.getAttribute('href');
-      if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
-      var hash=getInPageHash(a,href);
-      if(hash===null){
-        if(postOpenLink(a.href))event.preventDefault();
-        return;
-      }
-      event.preventDefault();
-      if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
-      var targetEl=findHashTarget(hash);
-      if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
-    });
-    })();</script>
 </head>
 <body class="antialiased selection:bg-pink-200 selection:text-rose-900">
-    <canvas id="snow-canvas" width="698" height="578"></canvas>
+    <canvas id="snow-canvas"></canvas>
 
     <button id="music-toggle" aria-label="播放或暂停八音盒" class="fixed top-4 right-4 z-50 w-12 h-12 rounded-full bg-white/95 border-2 border-pink-300 shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-all">
         <div id="music-disc" class="relative flex items-center justify-center music-playing">
@@ -420,7 +340,7 @@
         <span id="music-slash" class="absolute w-8 h-0.5 bg-rose-500 rotate-45 rounded-full hidden"></span>
     </button>
 
-    <div id="envelope-screen" class="">
+    <div id="envelope-screen">
         <div class="text-center mb-4 px-4">
             <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/95 border-2 border-pink-200 text-[#E62E5C] text-xs font-bold tracking-wider shadow-sm mb-3">
                 <span>✈️ AIR MAIL</span>
@@ -508,7 +428,7 @@
     </div>
 
     <main id="main-content" class="transition-opacity duration-1000 max-w-2xl mx-auto px-4 sm:px-6 pt-12 pb-20 relative z-20 hidden opacity-0">
-        <header class="text-center mb-10 fade-up visible">
+        <header class="text-center mb-11 fade-up visible">
             <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/95 border-2 border-pink-200 text-[#E62E5C] text-xs font-bold tracking-wider shadow-sm mb-3">
                 <span>🎀 1ST ANNIVERSARY</span>
                 <span>×</span>
@@ -524,7 +444,6 @@
             <div class="mt-5 bg-white/95 backdrop-blur-md rounded-3xl p-4 sm:p-5 border-2 border-pink-200 shadow-md max-w-md mx-auto">
                 <p class="text-xs text-rose-500 font-medium mb-2.5 flex items-center justify-center gap-1.5">
                     <span>🍓</span>
-                    <span> </span>
                     <span id="start-date-display" class="font-bold text-[#E62E5C] underline decoration-pink-300 decoration-wavy editable-field" data-edit-id="field-0">2025-12-25</span>
                     <span>부터 지금까지 함께한 시간</span>
                     <span>🍓</span>
@@ -596,17 +515,8 @@
             </div>
         </header>
 
-        <article class="kitty-letter-paper rounded-3xl p-6 sm:p-9 mb-12 fade-up visible">
-            <svg class="absolute bottom-6 right-5 w-36 h-36 opacity-[0.07] pointer-events-none" viewBox="0 0 120 100" fill="none">
-                <path d="M26 36L20 12L44 24C49 22 54 21 60 21C66 21 71 22 76 24L100 12L94 36C99 43 102 51 102 60C102 80 83 94 60 94C37 94 18 80 18 60C18 51 21 43 26 36Z" fill="#E60039"></path>
-                <g transform="translate(64, 10) rotate(14)">
-                    <path d="M22 18C14 6 2 5 1 18C0 31 14 30 22 18Z" fill="#E60039"></path>
-                    <path d="M32 18C40 6 52 5 53 18C54 31 40 30 32 18Z" fill="#E60039"></path>
-                    <ellipse cx="27" cy="18" rx="6.5" ry="5.5" fill="#E60039"></ellipse>
-                </g>
-            </svg>
-
-            <div class="flex items-center justify-between border-b-2 border-dashed border-pink-200 pb-4 mb-6">
+        <article class="kitty-letter-paper rounded-3xl p-6 sm:p-9 mb-14 fade-up visible">
+            <div class="flex items-center justify-between border-b-2 border-dashed border-pink-200 pb-4 mb-7">
                 <span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-500 bg-pink-50 px-3 py-1 rounded-full border border-pink-200">
                     🎀 LOVE LETTER
                 </span>
@@ -615,13 +525,13 @@
                 </div>
             </div>
 
-            <div class="mb-5">
+            <div class="mb-6">
                 <p class="font-cute text-2xl sm:text-3xl text-[#E62E5C] editable-field" id="letter-salutation" data-edit-id="field-3">
                     사랑하는 내 소중한 공주님께,
                 </p>
             </div>
 
-            <div id="letter-body" class="space-y-4 text-[15px] sm:text-base leading-[2.2rem] text-[#5A3E46] font-normal editable-field" data-edit-id="field-4" data-edited="true">
+            <div id="letter-body" class="space-y-5 text-[15px] sm:text-[16px] leading-[2.3rem] text-[#5A3E46] font-normal editable-field" data-edit-id="field-4" data-edited="true">
                 <p>
                     메리 크리스마스, 그리고 우리의 1주년을 진심으로 축하해! 🎀🎄
                 </p>
@@ -635,7 +545,7 @@
                     그다음엔 <b>조호르바루</b>로 넘어가서 맛있는 거 실컷 먹고, 영화도 보고, 스케이트도 타고, 방탈출도 하며 정말 행복한 발자국을 가득 남겼지. 또 <b>쿠알라룸푸르</b>에서는 바쿠테도 먹고, 스카이라인 레스토랑에서 KLCC를 바라보며 저녁도 먹었어. 아직 이포나 페낭 같은 말레이시아의 다른 곳들은 못 가봐서 아쉽다. 다음에 기회 되면 꼭 같이 가자~ 부모님도 모시고 가서 말레이시아의 매력도 보여드리자 ㅎㅎ!
                 </p>
                 <p>
-                    그리고 우리의 <b>첫 해외여행</b>! 원래는 설레는 마음으로 퍼스(Perth)에 가고 싶었는데 내 비자가 거절돼서 <b>제주도</b>로 가게 됐지. 렌터카 타고 구석구석 돌아다니며 먹고 놀고, 온갖 상점과 시장도 구경했는데, 거기서 먹었던 흑돼지가 아직도 너무 그리워 ㅎㅎ. 다만 그 여행에서 네가 허리를 다쳐서 일을 못 하게 되고, 내 집에서 쉬다가 한국으로 돌아갔는데 몇 주 뒤에도 나아지지 않아 결국 일을 그만두게 됐을 때… 떠올릴 때마다 정말 너무 속상하고 마음이 아팠어 😭😭
+                    그리고 우리의 <b>첫 해외여행</b>! 원래는 설레는 마음으로 퍼스(Perth)에 가고 싶었는데 내 비자가 거절돼서 <b>제주도</b>로 가게 됐지. 렌터카 타고 구석구석 돌아다니며 먹고 놀고, 온갖 상점과 시장도 구경했는데, 거기서 먹었던 흑돼지가 아직도 너무 그리워 ㅎㅎ. 다만 그 여행에서 네가 허리를 다쳐서 일을 못 하게 되고, 네 집에서 쉬다가 한국으로 돌아갔는데 몇 주 뒤에도 나아지지 않아 결국 일을 그만두게 됐을 때… 떠올릴 때마다 정말 너무 속상하고 마음이 아팠어 😭😭
                 </p>
                 <p>
                     그런데도 그렇게 힘들었을 텐데, 그 뒤에 내 생일 챙겨주러 싱가포르까지 날아와 주고, 또 한 번 더 날아와서 마리나베이(Marina Bay)도 같이 갔잖아. 그때 내가 일 때문에 너랑 충분한 시간을 보내주지 못해서 정말 너무 미안해.
@@ -644,11 +554,17 @@
                     그리고 드디어 내가 긴 휴가를 내서 <b>서울</b>로 너를 만나러 갔을 때! 그 시간 동안 마치 ‘큰 아기’ 하나를 데리고 다니는 것처럼 서울, 부산, 경주까지 이곳저곳 데려다주고 좋은 풍경 많이 보여줘서 정말 고생 많았고 고마웠어. 2주가 결코 짧은 시간이 아닌데 눈 깜짝할 사이에 지나가 버렸어 🥹.
                 </p>
                 <p>
-                    그동안의 그리움을 잘 견디고, 드디어 우리가 다시 만날 날이 다가왔네! 이번엔 <b>마카오와 홍콩</b>에서 만나~ 그날 너를 보면 절대로 안 놓고 꽉 안아줄 거야! 그리고 다음에 만나면 맛있는 거 실컷 먹으러 가자! 앞으로 다가올 모든 크리스마스와 모든 봄여름가을겨울도, 난 언제나 내 작은 공주님 곁을 지킬게! ❤️✈️
+                    앞으로 다가올 <b>봄, 여름, 가을, 겨울 사계절</b>을 모두 너와 함께 보내고 싶어.
+                </p>
+                <p>
+                    지난 1년 동안 내 옆에서 같이 웃어 주고, 울어 주고, 투정도 받아 주고, 때로는 티격태격 다퉈 줘서 정말 고마워. 우리가 다툰 적도 있지만 분명 함께 행복했던 순간들이 훨씬 많았잖아. 솔직히 다툼도 서로를 더 알아가고 가까워지는 방식 중 하나라고 생각하는데, 내 말 맞지? ㅎㅎ
+                </p>
+                <p>
+                    그렇게 쌓인 마음 덕분에 드디어 우리가 다시 만날 날이 왔네. 이번엔 <b>마카오와 홍콩</b>에서 만나자—너를 보자마자 절대 안 놓고 꽉 안아줄게! 그리고 맛있는 것도 실컷 먹으러 가자. ❤️✈️
                 </p>
             </div>
 
-            <div class="mt-9 pt-5 border-t-2 border-dashed border-pink-200 flex flex-col items-end text-right">
+            <div class="mt-10 pt-5 border-t-2 border-dashed border-pink-200 flex flex-col items-end text-right">
                 <p class="font-cute text-2xl sm:text-3xl text-[#E62E5C] editable-field" id="letter-signoff" data-edit-id="field-5">
                     말레이시아에서 널 너무 보고 싶어 하는 남자친구 🍓
                 </p>
@@ -658,7 +574,7 @@
             </div>
         </article>
 
-        <section class="mb-12 fade-up visible">
+        <section class="mb-14 fade-up visible">
             <div class="text-center mb-7">
                 <span class="inline-block px-3.5 py-1 rounded-full bg-white/90 border border-pink-200 text-[#E62E5C] text-xs font-bold tracking-wider mb-1.5">
                     📸 CROSS-BORDER MEMORIES
@@ -674,8 +590,9 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-7">
                 <div class="polaroid-card -rotate-1">
                     <div class="washi-tape"></div>
-                    <div class="aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
-                        <img id="photo-1" src="1.jpg" alt="싱가포르에서의 첫 만남" class="w-full h-full object-cover">
+                    <div class="photo-frame aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
+                        <img id="photo-1" src="1.jpg" alt="싱가포르에서의 첫 만남" class="w-full h-full object-cover" onerror="handlePhotoError(this, '1.jpg')">
+                        <div class="photo-fallback"><span>📷 1.jpg</span><span>同目录放好照片即可显示</span></div>
                     </div>
                     <p class="font-cute text-lg text-[#E62E5C] mt-3 px-1 editable-field" data-edit-id="field-7">
                         🇸🇬 싱가포르에서의 첫 만남 · 운명의 시작
@@ -687,8 +604,9 @@
 
                 <div class="polaroid-card rotate-1">
                     <div class="washi-tape"></div>
-                    <div class="aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
-                        <img id="photo-2" src="2.jpg" alt="말레이시아와 한국의 랜선 데이트" class="w-full h-full object-cover">
+                    <div class="photo-frame aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
+                        <img id="photo-2" src="2.jpg" alt="말레이시아와 한국의 랜선 데이트" class="w-full h-full object-cover" onerror="handlePhotoError(this, '2.jpg')">
+                        <div class="photo-fallback"><span>📷 2.jpg</span><span>同目录放好照片即可显示</span></div>
                     </div>
                     <p class="font-cute text-lg text-[#E62E5C] mt-3 px-1 editable-field" data-edit-id="field-9">
                         🇲🇾⇄🇰🇷 1시간 시차를 건넌 밤낮
@@ -700,8 +618,9 @@
 
                 <div class="polaroid-card rotate-1">
                     <div class="washi-tape"></div>
-                    <div class="aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
-                        <img id="photo-3" src="3.jpg" alt="크리스마스 깜짝 선물" class="w-full h-full object-cover">
+                    <div class="photo-frame aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
+                        <img id="photo-3" src="3.jpg" alt="크리스마스 깜짝 선물" class="w-full h-full object-cover" onerror="handlePhotoError(this, '3.jpg')">
+                        <div class="photo-fallback"><span>📷 3.jpg</span><span>同目录放好照片即可显示</span></div>
                     </div>
                     <p class="font-cute text-lg text-[#E62E5C] mt-3 px-1 editable-field" data-edit-id="field-11">
                         🎄 겨울 밤의 가장 반짝이는 선물
@@ -713,8 +632,9 @@
 
                 <div class="polaroid-card -rotate-1">
                     <div class="washi-tape"></div>
-                    <div class="aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
-                        <img id="photo-4" src="4.jpg" alt="다음 만남을 기다리며" class="w-full h-full object-cover">
+                    <div class="photo-frame aspect-[4/3] rounded-xl overflow-hidden bg-pink-50 relative flex items-center justify-center border border-pink-100">
+                        <img id="photo-4" src="4.jpg" alt="다음 만남을 기다리며" class="w-full h-full object-cover" onerror="handlePhotoError(this, '4.jpg')">
+                        <div class="photo-fallback"><span>📷 4.jpg</span><span>同目录放好照片即可显示</span></div>
                     </div>
                     <p class="font-cute text-lg text-[#E62E5C] mt-3 px-1 editable-field" data-edit-id="field-13">
                         다음 만남을 기다리며 💕
@@ -735,16 +655,14 @@
                     공주님 전용 1주년 &amp; 크리스마스 쿠폰 🎀
                 </h3>
                 <p class="text-rose-400 text-xs sm:text-sm mt-1">
-                    쿠폰을 터치하면 사용 도장이 찍혀요 · 만날 때 꼭 챙길게!
+                    쿠폰을 터치하면 사용 도장이 찍혀요 · 다시 눌러 되돌릴 수도 있어요!
                 </p>
             </div>
 
             <div class="space-y-4">
                 <div id="coupon-1" onclick="toggleCoupon(1)" class="kitty-coupon p-4 sm:p-5 cursor-pointer select-none shadow-sm hover:shadow-md">
                     <div class="flex items-center gap-3.5 pr-16">
-                        <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-pink-200 flex items-center justify-center text-2xl shrink-0">
-                            🫂
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-pink-200 flex items-center justify-center text-2xl shrink-0">🫂</div>
                         <div>
                             <h4 class="font-bold text-[#E62E5C] text-sm sm:text-base editable-field" data-edit-id="field-15">
                                 만나자마자 10,000,000초 꽉 안아주기 쿠폰
@@ -759,9 +677,7 @@
 
                 <div id="coupon-2" onclick="toggleCoupon(2)" class="kitty-coupon p-4 sm:p-5 cursor-pointer select-none shadow-sm hover:shadow-md">
                     <div class="flex items-center gap-3.5 pr-16">
-                        <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-pink-200 flex items-center justify-center text-2xl shrink-0">
-                            🎀
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-pink-200 flex items-center justify-center text-2xl shrink-0">🎀</div>
                         <div>
                             <h4 class="font-bold text-[#E62E5C] text-sm sm:text-base editable-field" data-edit-id="field-17">
                                 내 말 무조건 들어주기 1일권 (무효 없음)
@@ -776,9 +692,7 @@
 
                 <div id="coupon-3" onclick="toggleCoupon(3)" class="kitty-coupon p-4 sm:p-5 cursor-pointer select-none shadow-sm hover:shadow-md">
                     <div class="flex items-center gap-3.5 pr-16">
-                        <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-pink-200 flex items-center justify-center text-2xl shrink-0">
-                            🍓
-                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-pink-100 border border-pink-200 flex items-center justify-center text-2xl shrink-0">🍓</div>
                         <div>
                             <h4 class="font-bold text-[#E62E5C] text-sm sm:text-base editable-field" data-edit-id="field-19">
                                 맛있는 거 배부르게 먹기 쿠폰
@@ -793,20 +707,34 @@
             </div>
         </section>
 
-        <footer class="text-center pt-4 pb-8 fade-up visible">
+        <footer class="text-center pt-4 pb-8 fade-up visible space-y-3">
+            <div class="inline-flex items-center gap-2 bg-white/95 border-2 border-pink-200 rounded-full px-4 py-2 shadow-sm">
+                <button id="hug-btn" type="button" onclick="sendStarHug(event)" class="text-xs sm:text-sm font-bold text-[#E62E5C] hover:scale-105 active:scale-95 transition-transform cursor-pointer">
+                    ✨ 별빛 안아주기 보내기
+                </button>
+                <span class="text-pink-200">|</span>
+                <span class="text-xs text-[#8E6E77] font-num">
+                    누적 <strong id="hug-count" class="text-[#E62E5C]">0</strong>회
+                </span>
+            </div>
+
             <p class="text-xs text-rose-400/90 font-medium">
                 🇲🇾 말레이시아 ➔ 🇸🇬 싱가포르 ➔ 🇰🇷 한국 · 영원히 네 편이야 🍓
             </p>
+
+            <button type="button" onclick="clearLocalCache()" class="text-[11px] text-rose-300 hover:text-rose-500 underline cursor-pointer">
+                本地缓存重置（测试后发给前可点）
+            </button>
         </footer>
     </main>
 
-    <div id="toast-box" class=""></div>
+    <div id="toast-box"></div>
 
     <script>
         const CONFIG = {
             startDate: '2025-12-25T00:00:00+09:00',
             unlockDate: '2026-12-25T00:00:00+09:00',
-            storagePrefix: 'hk_my_kr_1st_xmas_2026_'
+            storagePrefix: 'hk_my_kr_1st_xmas_2026_v2_'
         };
 
         const UNLOCK_TIMESTAMP = new Date(CONFIG.unlockDate).getTime();
@@ -815,6 +743,12 @@
         function isEnvelopeUnlocked() {
             if (IS_PREVIEW_MODE) return true;
             return Date.now() >= UNLOCK_TIMESTAMP;
+        }
+
+        function handlePhotoError(imgEl, filename) {
+            const frame = imgEl.closest('.photo-frame');
+            if (frame) frame.classList.add('is-broken');
+            imgEl.alt = `${filename} 未找到`;
         }
 
         let audioCtx = null;
@@ -842,13 +776,9 @@
         function initAudioContext() {
             if (!audioCtx) {
                 const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-                if (AudioContextClass) {
-                    audioCtx = new AudioContextClass();
-                }
+                if (AudioContextClass) audioCtx = new AudioContextClass();
             }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         }
 
         function playMusicBoxNote(freq, duration) {
@@ -925,7 +855,6 @@
                 showToast('🔒 아직 비밀이에요! 한국 시간 12월 25일 00:00에 열려요 🎀');
                 return;
             }
-
             if (isEnvelopeOpening) return;
             isEnvelopeOpening = true;
             initAudioContext();
@@ -1007,12 +936,8 @@
                 }
                 if (boxEl) {
                     boxEl.innerHTML = `
-                        <p class="font-cute text-lg text-[#E62E5C]">
-                            🎀 메리 크리스마스 &amp; 1주년 축하해! 🎄
-                        </p>
-                        <p class="text-xs text-rose-400 mt-1">
-                            위의 리본 봉투를 터치하면 편지가 열려요 ❤️
-                        </p>
+                        <p class="font-cute text-lg text-[#E62E5C]">🎀 메리 크리스마스 &amp; 1주년 축하해! 🎄</p>
+                        <p class="text-xs text-rose-400 mt-1">위의 리본 봉투를 터치하면 편지가 열려요 ❤️</p>
                     `;
                 }
                 return;
@@ -1089,7 +1014,12 @@
             localStorage.setItem(CONFIG.storagePrefix + `coupon_${num}`, nowRedeemed ? '1' : '0');
             const rect = el.getBoundingClientRect();
             spawnBurstParticles(rect.left + rect.width * 0.75, rect.top + rect.height * 0.5, 10);
-            showToast(nowRedeemed ? '🎀 쿠폰 도장이 찍혔어요!' : '↺ 쿠폰을 다시 쓸 수 있게 되돌렸어요');
+            const messages = {
+                1: nowRedeemed ? '🫂 10,000,000초 포옹 예약 완료!' : '↺ 포옹 쿠폰을 다시 쓸 수 있게 되돌렸어요',
+                2: nowRedeemed ? '🎀 오늘 하루는 공주님 말만 듣기 완료!' : '↺ 1일권 도장을 지웠어요',
+                3: nowRedeemed ? '🍓 맛집 풀코스 + 비밀 선물 도장 쾅!' : '↺ 맛집 쿠폰을 다시 쓸 수 있게 되돌렸어요'
+            };
+            showToast(messages[num] || (nowRedeemed ? '🎀 쿠폰 도장이 찍혔어요!' : '↺ 쿠폰을 되돌렸어요'));
         }
 
         function loadSavedCoupons() {
@@ -1099,6 +1029,36 @@
                     if (el) el.classList.add('redeemed');
                 }
             }
+        }
+
+        function loadHugCount() {
+            const count = Number(localStorage.getItem(CONFIG.storagePrefix + 'hug_count') || '0');
+            const el = document.getElementById('hug-count');
+            if (el) el.textContent = count;
+        }
+
+        function sendStarHug(e) {
+            initAudioContext();
+            const next = Number(localStorage.getItem(CONFIG.storagePrefix + 'hug_count') || '0') + 1;
+            localStorage.setItem(CONFIG.storagePrefix + 'hug_count', String(next));
+            const el = document.getElementById('hug-count');
+            if (el) el.textContent = next;
+            const rect = e.currentTarget.getBoundingClientRect();
+            spawnBurstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
+            showToast(`✨ 별빛 안아주기 ${next}번째 전달 완료!`);
+        }
+
+        function clearLocalCache() {
+            Object.keys(localStorage).forEach((k) => {
+                if (k.startsWith('hk_my_kr_1st_xmas_2026_')) localStorage.removeItem(k);
+            });
+            for (let i = 1; i <= 3; i++) {
+                const el = document.getElementById(`coupon-${i}`);
+                if (el) el.classList.remove('redeemed');
+            }
+            const hugEl = document.getElementById('hug-count');
+            if (hugEl) hugEl.textContent = '0';
+            showToast('🧹 로컬 캐시를 초기화했어요');
         }
 
         const BURST_EMOJIS = ['🎀', '🍓', '💖', '🎄', '✨', '✈️', '💕', '❄️'];
@@ -1225,6 +1185,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             loadSavedTexts();
             loadSavedCoupons();
+            loadHugCount();
             updateTimersAndClocks();
             observeFadeElements();
         });
